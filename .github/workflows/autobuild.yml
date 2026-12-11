@@ -342,7 +342,7 @@ jobs:
           path: mkxp-z/libretro/build/libretro-stage1
 
       - name: Restore from cache
-        if: true
+        if: false
         uses: actions/cache/restore@v6
         with:
           path: ccache
@@ -384,7 +384,7 @@ jobs:
           date -u +time=%Y-%m-%dT%H:%M:%SZ >> "$GITHUB_OUTPUT"
 
       - name: Save to cache
-        if: true
+        if: false
         uses: actions/cache/save@v6
         with:
           path: ccache
