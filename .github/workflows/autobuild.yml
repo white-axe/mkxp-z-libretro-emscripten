@@ -38,6 +38,7 @@ jobs:
 
       - name: Restore run time package from cache
         id: cache-rtp
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         uses: actions/cache@v6
         with:
           key: xp_rtp104e.exe
@@ -73,6 +74,7 @@ jobs:
 
       - name: Restore run time package from cache
         id: cache-rtp
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         uses: actions/cache@v6
         with:
           key: vx_rtp102e.zip
@@ -109,6 +111,7 @@ jobs:
 
       - name: Restore run time package from cache
         id: cache-rtp
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         uses: actions/cache@v6
         with:
           key: RPGVXAce_RTP.zip
@@ -145,6 +148,7 @@ jobs:
 
       - name: Restore game from cache
         id: cache-game
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         uses: actions/cache@v6
         with:
           key: aetherion.zip
@@ -181,6 +185,7 @@ jobs:
 
       - name: Restore game from cache
         id: cache-game
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         uses: actions/cache@v6
         with:
           key: crysalis.zip
@@ -217,6 +222,7 @@ jobs:
 
       - name: Restore game from cache
         id: cache-game
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         uses: actions/cache@v6
         with:
           key: knight-blade-howling-of-kerberos.zip
@@ -252,6 +258,7 @@ jobs:
 
       - name: Restore game from cache
         id: cache-game
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         uses: actions/cache@v6
         with:
           key: star-stealing-prince.zip
