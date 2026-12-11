@@ -23,7 +23,7 @@ jobs:
       - name: Check
         run: |
           cd nostalgist
-          npm install
+          npm ci
           npm run build
 
   download-rpg-maker-xp-rtp:
@@ -564,7 +564,7 @@ jobs:
           echo 'VITE_XP_CONTROLS=${{ matrix.xp }}' >> nostalgist/.env
 
           cd nostalgist
-          npm install
+          npm ci
           npm run build
 
       - name: Upload artifact
