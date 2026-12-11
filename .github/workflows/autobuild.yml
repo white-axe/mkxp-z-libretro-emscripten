@@ -322,7 +322,8 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt update
-          sudo apt install -y meson cmake
+          sudo apt install -y ccache cmake git meson
+          sudo apt install -y gcc g++
 
       - name: Set up Emscripten SDK
         uses: mymindstorm/setup-emsdk@v14
@@ -340,28 +341,62 @@ jobs:
           name: stage1
           path: mkxp-z/libretro/build/libretro-stage1
 
+      - name: Restore from cache
+        if: true
+        uses: actions/cache/restore@v6
+        with:
+          path: ccache
+          key: libretro-emscripten-threaded-
+          restore-keys: libretro-emscripten-threaded-
+
+      - name: Set up ccache
+        run: |
+          ccache --set-config=cache_dir="$(pwd)/ccache"
+          ccache --set-config=compiler_check=content
+          ccache --set-config=max_size=1280MiB
+          ccache --zero-stats
+
       - name: Configure core
         run: |
-          echo "[binaries]" | tee -a ${{ runner.temp }}/cross.ini
-          echo "c = 'emcc'" | tee -a ${{ runner.temp }}/cross.ini
-          echo "cpp = 'em++'" | tee -a ${{ runner.temp }}/cross.ini
-          echo "ar = 'emar'" | tee -a ${{ runner.temp }}/cross.ini
-          echo "cmake = 'cmake'" | tee -a ${{ runner.temp }}/cross.ini
-          echo "[host_machine]" | tee -a ${{ runner.temp }}/cross.ini
-          echo "system = 'emscripten'" | tee -a ${{ runner.temp }}/cross.ini
-          echo "cpu_family = 'wasm32'" | tee -a ${{ runner.temp }}/cross.ini
-          echo "cpu = 'wasm32'" | tee -a ${{ runner.temp }}/cross.ini
-          echo "endian = 'little'" | tee -a ${{ runner.temp }}/cross.ini
-          echo "[properties]" | tee -a ${{ runner.temp }}/cross.ini
-          echo "cmake_toolchain_file = '$(em-config EMSCRIPTEN_ROOT)/cmake/Modules/Platform/Emscripten.cmake'" | tee -a ${{ runner.temp }}/cross.ini
+          sed 's/^  //' << EOF | tee -a ${{ runner.temp }}/cross.toml
+            [binaries]
+            c = ['ccache', 'emcc']
+            cpp = ['ccache', 'em++']
+            ar = 'emar'
+            cmake = 'cmake'
+            [host_machine]
+            system = 'emscripten'
+            cpu_family = 'wasm32'
+            cpu = 'wasm32'
+            endian = 'little'
+            [properties]
+            cmake_toolchain_file = '$(em-config EMSCRIPTEN_ROOT)/cmake/Modules/Platform/Emscripten.cmake'
+          EOF
           echo '--------------------------------------------------------------------------------'
-          cd mkxp-z
-          CLICOLOR_FORCE=1 meson setup build --cross-file ${{ runner.temp }}/cross.ini --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Demscripten_threaded=true
+          CLICOLOR_FORCE=1 meson setup mkxp-z/build mkxp-z --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Demscripten_threaded=true
 
       - name: Build core
+        id: build
         run: |
-          cd mkxp-z/build
-          CLICOLOR_FORCE=1 ninja -v
+          exit_code=0
+          CLICOLOR_FORCE=1 ninja -C mkxp-z/build -v || exit_code=$?
+          echo exit-code=$exit_code >> "$GITHUB_OUTPUT"
+          date -u +time=%Y-%m-%dT%H:%M:%SZ >> "$GITHUB_OUTPUT"
+
+      - name: Save to cache
+        if: true
+        uses: actions/cache/save@v6
+        with:
+          path: ccache
+          key: libretro-emscripten-threaded-${{ github.sha }}-${{ steps.build.outputs.time }}
+
+      - name: Show ccache statistics
+        run: |
+          ccache --show-stats --verbose
+
+      - name: Check build status
+        run: |
+          exit ${{ steps.build.outputs.exit-code }}
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
