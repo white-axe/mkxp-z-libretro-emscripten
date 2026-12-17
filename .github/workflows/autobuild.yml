@@ -282,14 +282,21 @@ jobs:
           name: star-stealing-prince.mkxpz
           path: star-stealing-prince.mkxpz
 
-  build-stage1:
-    name: Build stage 1
+  build-core:
+    name: Build core
     runs-on: ubuntu-latest
     steps:
       - name: Install dependencies
         run: |
           sudo apt update
-          sudo apt install -y curl build-essential automake libtool zip universal-ctags ruby
+          sudo apt install -y binaryen ccache cmake diffutils git make meson ruby universal-ctags
+          sudo apt install -y gcc g++
+          sudo apt install -y curl
+
+      - name: Set up Emscripten SDK
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 4.0.8
 
       - name: Set up WASI SDK
         run: |
@@ -298,55 +305,10 @@ jobs:
           tar -xzf ${{ runner.temp }}/wasi-sdk.tar.gz -C ${{ runner.temp }}/wasi-sdk --strip-components=1
           rm ${{ runner.temp }}/wasi-sdk.tar.gz
 
-      - name: Set up Binaryen
-        run: |
-          curl -Lo ${{ runner.temp }}/binaryen.tar.gz https://github.com/WebAssembly/binaryen/releases/download/version_126/binaryen-version_126-x86_64-linux.tar.gz
-          mkdir ${{ runner.temp }}/binaryen
-          tar -xzf ${{ runner.temp }}/binaryen.tar.gz -C ${{ runner.temp }}/binaryen --strip-components=1
-          rm ${{ runner.temp }}/binaryen.tar.gz
-
       - name: Checkout
         uses: actions/checkout@v7
         with:
           submodules: recursive
-
-      - name: Build stage 1
-        run: |
-          cd mkxp-z/libretro
-          CLICOLOR_FORCE=1 make -j $(nproc) WASI_SDK=${{ runner.temp }}/wasi-sdk WASM_OPT=${{ runner.temp }}/binaryen/bin/wasm-opt
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: stage1
-          path: mkxp-z/libretro/build/libretro-stage1
-
-  build-core:
-    needs: build-stage1
-    name: Build core
-    runs-on: ubuntu-latest
-    steps:
-      - name: Install dependencies
-        run: |
-          sudo apt update
-          sudo apt install -y ccache cmake git meson
-          sudo apt install -y gcc g++
-
-      - name: Set up Emscripten SDK
-        uses: mymindstorm/setup-emsdk@v14
-        with:
-          version: 4.0.8
-
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          submodules: recursive
-
-      - name: Download stage 1
-        uses: actions/download-artifact@v8
-        with:
-          name: stage1
-          path: mkxp-z/libretro/build/libretro-stage1
 
       - name: Restore from cache
         if: false
@@ -380,7 +342,7 @@ jobs:
             cmake_toolchain_file = '$(em-config EMSCRIPTEN_ROOT)/cmake/Modules/Platform/Emscripten.cmake'
           EOF
           echo '--------------------------------------------------------------------------------'
-          CLICOLOR_FORCE=1 meson setup mkxp-z/build mkxp-z --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Demscripten_threaded=true
+          meson setup --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dwasi_sdk_path=${{ runner.temp }}/wasi-sdk -Demscripten_threaded=true mkxp-z/build mkxp-z
 
       - name: Build core
         id: build
