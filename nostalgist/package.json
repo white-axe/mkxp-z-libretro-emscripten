@@ -23,7 +23,7 @@
     "prettier": "^3.8.1",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0",
-    "vite": "^8.2.4"
+    "vite": "^8.4.4"
   },
   "dependencies": {
     "@fontsource/roboto": "^5.2.10",
