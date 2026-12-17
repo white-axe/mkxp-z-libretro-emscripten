@@ -47,7 +47,7 @@ jobs:
       - name: Download run time package if not cached
         if: steps.cache-rtp.outputs.cache-hit != 'true'
         run: |
-          curl -Lko xp_rtp104e.exe https://dl.komodo.jp/rpgmakerweb/run-time-packages/xp_rtp104e.exe
+          curl --retry 5 -Lko xp_rtp104e.exe https://dl.komodo.jp/rpgmakerweb/run-time-packages/xp_rtp104e.exe
           [ "$(sha256sum xp_rtp104e.exe | cut -d ' ' -f 1)" = 'b3bd20ad7f413b40ac233aafd2e061de1dc429c2eadb59d0b3157ba3c47f16b2' ]
 
       - name: Pack run time package files
@@ -83,7 +83,7 @@ jobs:
       - name: Download run time package if not cached
         if: steps.cache-rtp.outputs.cache-hit != 'true'
         run: |
-          curl -Lko vx_rtp102e.zip https://dl.komodo.jp/rpgmakerweb/run-time-packages/vx_rtp102e.zip
+          curl --retry 5 -Lko vx_rtp102e.zip https://dl.komodo.jp/rpgmakerweb/run-time-packages/vx_rtp102e.zip
           [ "$(sha256sum vx_rtp102e.zip | cut -d ' ' -f 1)" = '8c82c02c876391d9585934454a629748d71b421c4957ada1dff8dc4b013ce403' ]
 
       - name: Pack run time package files
@@ -120,7 +120,7 @@ jobs:
       - name: Download run time package if not cached
         if: steps.cache-rtp.outputs.cache-hit != 'true'
         run: |
-          curl -Lko RPGVXAce_RTP.zip https://dl.komodo.jp/rpgmakerweb/run-time-packages/RPGVXAce_RTP.zip
+          curl --retry 5 -Lko RPGVXAce_RTP.zip https://dl.komodo.jp/rpgmakerweb/run-time-packages/RPGVXAce_RTP.zip
           [ "$(sha256sum RPGVXAce_RTP.zip | cut -d ' ' -f 1)" = '7e93d0ead93a686218b7c671bf099ef42f09f536083bd0b2f0fa6423a39fc19b' ]
 
       - name: Pack run time package files
@@ -157,7 +157,7 @@ jobs:
       - name: Download game if not cached
         if: steps.cache-game.outputs.cache-hit != 'true'
         run: |
-          curl -Lko aetherion.zip https://dl.komodo.jp/rpgmakerweb/free-game-bundle/aetherion.zip
+          curl --retry 5 -Lko aetherion.zip https://dl.komodo.jp/rpgmakerweb/free-game-bundle/aetherion.zip
           [ "$(sha256sum aetherion.zip | cut -d ' ' -f 1)" = 'eeb75a6c99b58634e9dba5b344850bc5880e762b5b89ae45dab15b50cd00c37c' ]
 
       - name: Pack game files
@@ -194,7 +194,7 @@ jobs:
       - name: Download game if not cached
         if: steps.cache-game.outputs.cache-hit != 'true'
         run: |
-          curl -Lko crysalis.zip https://dl.komodo.jp/rpgmakerweb/sample-games/crysalis.zip
+          curl --retry 5 -Lko crysalis.zip https://dl.komodo.jp/rpgmakerweb/sample-games/crysalis.zip
           [ "$(sha256sum crysalis.zip | cut -d ' ' -f 1)" = '8388d84097e8427abf22fcd110abd98d5892991987259d5bfc0b75eabea74763' ]
 
       - name: Pack game files
@@ -231,7 +231,7 @@ jobs:
       - name: Download game if not cached
         if: steps.cache-game.outputs.cache-hit != 'true'
         run: |
-          curl -Lko knight-blade-howling-of-kerberos.zip https://dl.komodo.jp/rpgmakerweb/sample-games/knight-blade-howling-of-kerberos.zip
+          curl --retry 5 -Lko knight-blade-howling-of-kerberos.zip https://dl.komodo.jp/rpgmakerweb/sample-games/knight-blade-howling-of-kerberos.zip
           [ "$(sha256sum knight-blade-howling-of-kerberos.zip | cut -d ' ' -f 1)" = 'a47c9cf1eaa466fc0fcd5e4fff0143881d318a71424fe1fab823aa95acaac58c' ]
 
       - name: Pack game files
@@ -267,7 +267,7 @@ jobs:
       - name: Download game if not cached
         if: steps.cache-game.outputs.cache-hit != 'true'
         run: |
-          curl -Lko star-stealing-prince.zip https://dl.komodo.jp/rpgmakerweb/free-game-bundle/star-stealing-prince.zip
+          curl --retry 5 -Lko star-stealing-prince.zip https://dl.komodo.jp/rpgmakerweb/free-game-bundle/star-stealing-prince.zip
           [ "$(sha256sum star-stealing-prince.zip | cut -d ' ' -f 1)" = '453e9863d4b88d8b99d78695663849e0e07b8be7a55a2deb40d2b12e3a37c4bc' ]
 
       - name: Pack game files
@@ -300,7 +300,7 @@ jobs:
 
       - name: Set up WASI SDK
         run: |
-          curl -Lo ${{ runner.temp }}/wasi-sdk.tar.gz https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-30/wasi-sdk-30.0-x86_64-linux.tar.gz
+          curl --retry 5 -Lo ${{ runner.temp }}/wasi-sdk.tar.gz https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-30/wasi-sdk-30.0-x86_64-linux.tar.gz
           mkdir ${{ runner.temp }}/wasi-sdk
           tar -xzf ${{ runner.temp }}/wasi-sdk.tar.gz -C ${{ runner.temp }}/wasi-sdk --strip-components=1
           rm ${{ runner.temp }}/wasi-sdk.tar.gz
@@ -342,7 +342,7 @@ jobs:
             cmake_toolchain_file = '$(em-config EMSCRIPTEN_ROOT)/cmake/Modules/Platform/Emscripten.cmake'
           EOF
           echo '--------------------------------------------------------------------------------'
-          meson setup --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dwasi_sdk_path=${{ runner.temp }}/wasi-sdk -Demscripten_threaded=true mkxp-z/build mkxp-z
+          meson setup --prefix "$(pwd)/mkxp-z/build/artifact" --cross-file ${{ runner.temp }}/cross.toml --buildtype release -Db_lto=true -Dlibretro=true -Dlibretro_save_states=true -Dwasi_sdk_path=${{ runner.temp }}/wasi-sdk -Demscripten_threaded=true mkxp-z/build mkxp-z
 
       - name: Build core
         id: build
@@ -367,11 +367,15 @@ jobs:
         run: |
           exit ${{ steps.build.outputs.exit-code }}
 
+      - name: Prepare artifact
+        run: |
+          meson install -C mkxp-z/build --no-rebuild --tags mkxp-z
+
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: mkxp-z_libretro.a
-          path: mkxp-z/build/mkxp-z_libretro.a
+          name: mkxp-z_libretro_emscripten.a
+          path: mkxp-z/build/artifact
 
   build-frontend:
     needs: build-core
@@ -391,22 +395,21 @@ jobs:
       - name: Download core
         uses: actions/download-artifact@v8
         with:
-          name: mkxp-z_libretro.a
-          path: mkxp-z/build
+          name: mkxp-z_libretro_emscripten.a
+          path: mkxp-z/build/artifact
 
       - name: Build frontend
         run: |
-          mv mkxp-z/build/mkxp-z_libretro.a retroarch/libretro_emscripten.a
-          cd retroarch
-          CLICOLOR_FORCE=1 emmake make -f Makefile.emscripten LIBRETRO=mkxp-z HAVE_THREADS=1 PROXY_TO_PTHREAD=1 HAVE_AUDIOWORKLET=1 HAVE_RWEBAUDIO=0 HAVE_AL=0 HAVE_WASMFS=1 HAVE_EXTRA_WASMFS=1
+          mv mkxp-z/build/artifact/mkxp-z_libretro_emscripten.a retroarch/libretro_emscripten.a
+          CLICOLOR_FORCE=1 emmake make -C retroarch -f Makefile.emscripten LIBRETRO=mkxp-z HAVE_THREADS=1 PROXY_TO_PTHREAD=1 HAVE_AUDIOWORKLET=1 HAVE_RWEBAUDIO=0 HAVE_AL=0 HAVE_WASMFS=1 HAVE_EXTRA_WASMFS=1
+          mv retroarch/mkxp-z_libretro.wasm mkxp-z/build/artifact/mkxp-z_libretro.wasm
+          mv retroarch/mkxp-z_libretro.js mkxp-z/build/artifact/mkxp-z_libretro.js
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
           name: mkxp-z_libretro.wasm
-          path: |
-            retroarch/mkxp-z_libretro.js
-            retroarch/mkxp-z_libretro.wasm
+          path: mkxp-z/build/artifact
 
   build-retroarch-web-player:
     needs: build-frontend
