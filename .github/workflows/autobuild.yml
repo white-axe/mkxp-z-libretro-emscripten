@@ -401,7 +401,7 @@ jobs:
       - name: Build frontend
         run: |
           mv mkxp-z/build/artifact/mkxp-z_libretro_emscripten.a retroarch/libretro_emscripten.a
-          CLICOLOR_FORCE=1 emmake make -C retroarch -f Makefile.emscripten LIBRETRO=mkxp-z HAVE_THREADS=1 PROXY_TO_PTHREAD=1 HAVE_AUDIOWORKLET=1 HAVE_RWEBAUDIO=0 HAVE_AL=0 HAVE_WASMFS=1 HAVE_EXTRA_WASMFS=1
+          emmake make -C retroarch -f Makefile.emscripten LIBRETRO=mkxp-z HAVE_THREADS=1 PROXY_TO_PTHREAD=1 HAVE_AUDIOWORKLET=1 HAVE_RWEBAUDIO=0 HAVE_AL=0 HAVE_WASMFS=1 HAVE_EXTRA_WASMFS=1
           mv retroarch/mkxp-z_libretro.wasm mkxp-z/build/artifact/mkxp-z_libretro.wasm
           mv retroarch/mkxp-z_libretro.js mkxp-z/build/artifact/mkxp-z_libretro.js
 
